@@ -100,7 +100,8 @@ const PAGE_SIZE = 50;
 const COLUMN_COUNT = 9;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const TAG_SUGGESTIONS = ["hc0n", "linkedin", "bot", "invitation"];
-const REGISTER_BASE_URL = "https://ernibots-v2.azurewebsites.net";
+// Until /api/game-url answers: the App Service address.
+const DEFAULT_REGISTER_BASE_URL = "https://ernibots-v2.azurewebsites.net";
 
 // A QR code must keep a fixed dark-on-light contrast to stay scannable, independent of the app theme.
 const QR_BG = "#ffffff";
@@ -214,8 +215,19 @@ function GenerateDialog({
   const [error, setError] = useState<string | null>(null);
   const [codes, setCodes] = useState<string[]>([]);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
+  const [registerBaseUrl, setRegisterBaseUrl] = useState(DEFAULT_REGISTER_BASE_URL);
 
-  const codeUrl = (c: string) => `${REGISTER_BASE_URL}/register?code=${encodeURIComponent(c)}`;
+  // The game's address depends on where it's deployed, so the server provides it.
+  useEffect(() => {
+    fetch("/api/game-url")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { url?: string } | null) => {
+        if (data?.url) setRegisterBaseUrl(data.url.replace(/\/+$/, ""));
+      })
+      .catch(() => {});
+  }, []);
+
+  const codeUrl = (c: string) => `${registerBaseUrl}/register?code=${encodeURIComponent(c)}`;
 
   async function handleSubmit() {
     setSaving(true);

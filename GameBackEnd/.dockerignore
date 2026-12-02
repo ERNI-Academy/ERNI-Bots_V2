@@ -1,0 +1,12 @@
+# Not needed in the image: tests, local environments and databases, App Service's
+# start script and virtualenv.
+tests/
+__pycache__/
+*.pyc
+.env*
+antenv/
+.venv/
+*.db
+startup.sh
+Dockerfile
+.dockerignore

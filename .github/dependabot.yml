@@ -32,6 +32,25 @@ updates:
       pip-minor-patch:
         update-types: [minor, patch]
 
+  - package-ecosystem: docker
+    directories:
+      - /web
+      - /AdminPanelWeb
+      - /GameBackEnd
+      - /AgenticService
+      - /AdminPanel
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      docker-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      # A new Node.js or Python line is a manual upgrade.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule:

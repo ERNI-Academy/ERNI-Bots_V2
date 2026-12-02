@@ -4,10 +4,10 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { Space_Mono } from "next/font/google";
 import { QRCodeSVG } from "qrcode.react";
+import { useSiteOrigin } from "@/lib/useSiteOrigin";
 
 const spaceMono = Space_Mono({ weight: ["400", "700"], subsets: ["latin"] });
 
-const SITE_URL = "https://ernibots-v2.azurewebsites.net/";
 const AUTO_REFRESH_MS = 60_000;    // reload data every 60s
 const AUTO_PAGE_MS   = 15_000;     // cycle page every 15s
 
@@ -66,6 +66,7 @@ function rowOpacityClass(rank: number): string {
 const PAGE_SIZE = 20;
 
 export default function ScoreboardPage() {
+  const siteUrl = `${useSiteOrigin()}/`;
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [player, setPlayer] = useState<PlayerProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -258,7 +259,7 @@ export default function ScoreboardPage() {
         {!isAuthenticated && (
           <aside className="w-[340px] shrink-0 flex flex-col items-center justify-center gap-8 border-r border-primary/20 px-8">
             <div className="border-2 border-primary/50 p-3 bg-white rounded-sm shadow-[0_0_30px_rgba(0,255,255,0.15)]">
-              <QRCodeSVG value={SITE_URL} size={220} level="M" />
+              <QRCodeSVG value={siteUrl} size={220} level="M" />
             </div>
             <div className="flex flex-col items-center gap-2 text-center">
               <span className="text-lg tracking-[0.2em] uppercase text-loot-gold font-bold animate-pulse">
@@ -268,7 +269,7 @@ export default function ScoreboardPage() {
                 UN JUEGO DE ATAQUE Y DEFENSA CONTRA BOTS INTELIGENTES
               </span>
               <span className="text-[10px] tracking-[0.1em] text-primary/50 mt-2 break-all">
-                {SITE_URL}
+                {siteUrl}
               </span>
             </div>
           </aside>

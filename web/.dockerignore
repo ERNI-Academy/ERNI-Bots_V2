@@ -1,0 +1,9 @@
+# Not needed in the image: dependencies and build output (rebuilt inside), local
+# environment files, tests and App Service's start script.
+node_modules/
+.next/
+coverage/
+.env*
+startup.sh
+Dockerfile
+.dockerignore
