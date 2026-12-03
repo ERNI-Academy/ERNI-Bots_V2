@@ -1,5 +1,5 @@
 # AgenticService (AI agent API) as a container image.
-FROM python:3.14.10-slim-trixie
+FROM python:3.15.1-slim-trixie
 WORKDIR /app
 COPY requirements.txt .
 # Security updates newer than the base image; pip goes once the dependencies are in.
