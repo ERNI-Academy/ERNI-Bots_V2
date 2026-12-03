@@ -58,9 +58,9 @@ admin_bp = Blueprint("admin", __name__)
 
 def _check_admin() -> bool:
     """Return True if the request carries the correct admin secret."""
-    # TODO: switch to env var before deploying to production:
-    #   secret = os.getenv("ADMIN_SECRET", "").strip()
-    secret = "erni-admin-2026"
+    # Set ADMIN_SECRET wherever this runs; the fallback keeps existing deployments
+    # working until they set it.
+    secret = os.getenv("ADMIN_SECRET", "").strip() or "erni-admin-2026"
     if not secret:
         return False
     return secrets.compare_digest(

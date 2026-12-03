@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Self-contained server for the container image (set in web/Dockerfile).
+  // App Service keeps running `next start`.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Necesario para que request.nextUrl use X-Forwarded-Host en route handlers (Azure App Service)
   experimental: {
     trustHostHeader: true,

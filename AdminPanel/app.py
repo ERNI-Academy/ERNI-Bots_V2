@@ -100,6 +100,14 @@ def create_app():
     app.register_blueprint(constraints_bp, url_prefix="/api/v1/constraints")
     app.register_blueprint(words_bp,          url_prefix="/api/v1/words")
     app.register_blueprint(personalities_bp,  url_prefix="/api/v1/personalities")
+
+    # Health check for containers: no auth, no database, and exempt from the
+    # rate limit (probes don't log in).
+    @app.get("/health")
+    @limiter.exempt
+    def health():
+        return jsonify(status="ok")
+
     return app
 
 

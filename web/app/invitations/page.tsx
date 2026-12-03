@@ -3,10 +3,9 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
+import { useSiteOrigin } from "@/lib/useSiteOrigin";
 
 const MAX_INVITATIONS = 10;
-const REGISTER_BASE = "https://ernibots-v2.azurewebsites.net";
-
 interface Invitation {
     id: string;
     code: string;
@@ -73,6 +72,7 @@ function CopyButton({ text }: { text: string }) {
 }
 
 export default function InvitationsPage() {
+    const siteOrigin = useSiteOrigin();
     const [data, setData] = useState<InvitationsData | null>(null);
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
@@ -350,7 +350,7 @@ export default function InvitationsPage() {
 
             {/* ─── QR MODAL ─── */}
             {qrCode && (() => {
-                const url = `${REGISTER_BASE}/register?code=${encodeURIComponent(qrCode)}`;
+                const url = `${siteOrigin}/register?code=${encodeURIComponent(qrCode)}`;
                 return (
                     <div
                         className="fixed inset-0 z-50 flex items-center justify-center p-4"

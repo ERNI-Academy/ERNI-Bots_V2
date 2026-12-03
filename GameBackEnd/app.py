@@ -140,6 +140,14 @@ def create_app():
     app.register_blueprint(prizes_bp,          url_prefix="/api/v1/prizes")
     app.register_blueprint(onboarding_bp,      url_prefix="/api/v1/onboarding")
     app.register_blueprint(teams_bp,           url_prefix="/api/v1/teams")
+
+    # Health check for containers: no auth, no database, and exempt from the
+    # rate limit (probes send no X-Forwarded-For).
+    @app.get("/health")
+    @limiter.exempt
+    def health():
+        return jsonify(status="ok")
+
     return app
 
 

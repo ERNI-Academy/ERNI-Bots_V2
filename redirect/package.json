@@ -1,0 +1,8 @@
+{
+  "name": "erni-bots-redirect",
+  "private": true,
+  "description": "Redirects the old App Service address to the game's new host.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
