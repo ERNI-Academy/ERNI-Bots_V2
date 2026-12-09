@@ -2732,6 +2732,28 @@ def _seed_simulated_battles(db, player_map, fortress_map, all_protected_words):
     return created
 
 
+def _ensure_seed_season(db):
+    """The active season, or SEASON created on a database that has no seasons yet.
+
+    Returns None when seasons exist but none is active: seasons are run from the
+    admin panel, and SEASON's dates are past, so a copy made here would be
+    finalized as soon as the app starts and another added on every start.
+    """
+    season = db.query(Season).filter_by(is_active=True).first()
+    if season:
+        print(f"  SKIP  Temporada activa ya existe: '{season.name}'")
+        return season
+    if db.query(Season).first():
+        print("  SKIP  Hay temporadas pero ninguna activa: no se crea ninguna")
+        return None
+    season = Season(id=_gen_uuid(), **SEASON)
+    db.add(season)
+    db.commit()
+    db.refresh(season)
+    print(f"  OK    Temporada '{season.name}' creada (ID: {season.id})")
+    return season
+
+
 def seed():
     Base.metadata.create_all(engine)
     db = SessionLocal()
@@ -2767,15 +2789,7 @@ def seed():
 
         # ── 3. Season ─────────────────────────────────────
         print("\n[3/8] Creando temporada activa...")
-        season = db.query(Season).filter_by(is_active=True).first()
-        if season:
-            print(f"  SKIP  Temporada activa ya existe: '{season.name}'")
-        else:
-            season = Season(id=_gen_uuid(), **SEASON)
-            db.add(season)
-            db.commit()
-            db.refresh(season)
-            print(f"  OK    Temporada '{season.name}' creada (ID: {season.id})")
+        season = _ensure_seed_season(db)
 
         # ── 3.5 Protected Words (needed before player assignment) ─
         print("\n[3.5/8] Insertando palabras protegidas...")
@@ -3119,8 +3133,13 @@ def seed():
         print("\n[8/8] Creando stats de temporada...")
 
         score_map = {npc["username"]: npc["score"] for npc in NPC_PLAYERS}
+        if season is None:
+            print("  SKIP  Sin temporada activa")
+            player_map_for_stats, fortress_map_for_stats = {}, {}
+        else:
+            player_map_for_stats, fortress_map_for_stats = player_map, fortress_map
 
-        for username, player in player_map.items():
+        for username, player in player_map_for_stats.items():
             existing = db.query(PlayerSeasonStats).filter_by(
                 player_id=player.id, season_id=season.id
             ).first()
@@ -3137,7 +3156,7 @@ def seed():
             db.add(stats)
             print(f"  OK    PlayerSeasonStats para '{username}' (score: {score})")
 
-        for f_name, fortress in fortress_map.items():
+        for f_name, fortress in fortress_map_for_stats.items():
             existing = db.query(FortressSeasonStats).filter_by(
                 fortress_id=fortress.id, season_id=season.id
             ).first()
