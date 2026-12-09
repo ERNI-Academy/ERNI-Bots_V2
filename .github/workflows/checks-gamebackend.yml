@@ -1,22 +1,22 @@
-name: Build and deploy Python app to Azure Web App - ernibots-v2-api
+name: "Checks: GameBackEnd"
 
 on:
   push:
     branches: [main]
     paths:
       - "GameBackEnd/**"
-      - ".github/workflows/main_ernibots-v2-api.yml"
+      - ".github/workflows/checks-gamebackend.yml"
   pull_request:
     branches: [main]
     paths:
       - "GameBackEnd/**"
-      - ".github/workflows/main_ernibots-v2-api.yml"
+      - ".github/workflows/checks-gamebackend.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Never cancel a running deploy on main; superseded pull request runs are cancelled.
+# Superseded pull request runs are cancelled.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -126,38 +126,3 @@ jobs:
           ignore-unfixed: true
           exit-code: "1"
           skip-setup-trivy: true
-
-  deploy:
-    name: Deploy to Azure Web App
-    runs-on: ubuntu-latest
-    needs: [semgrep, checks, trivy]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    environment:
-      name: Production
-      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Set up Python version
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-
-      - name: Install dependencies
-        run: |
-          cd GameBackEnd
-          python -m venv antenv
-          source antenv/bin/activate
-          pip install -r requirements.txt
-
-      - name: Deploy to Azure Web App
-        id: deploy-to-webapp
-        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
-        with:
-          app-name: 'ernibots-v2-api'
-          slot-name: 'Production'
-          package: ./GameBackEnd
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_CE51A63514AB4DFB829F90649E0AC227 }}
