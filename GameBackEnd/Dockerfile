@@ -1,7 +1,7 @@
 # GameBackEnd (Flask API) as a container image. The build stage compiles
 # psycopg2, which needs a compiler and libpq headers; the image keeps only libpq.
 # Database setup runs separately (migrate.py), so the image only starts the server.
-FROM python:3.14.10-slim-trixie AS build
+FROM python:3.15.0-slim-trixie AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends build-essential libpq-dev \
  && rm -rf /var/lib/apt/lists/*
@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN python -m venv /venv && /venv/bin/pip install --no-cache-dir -r requirements.txt \
  && /venv/bin/pip uninstall -y pip
 
-FROM python:3.14.10-slim-trixie
+FROM python:3.15.0-slim-trixie
 # Security updates newer than the base image, and no pip: the server doesn't need it.
 RUN apt-get update \
  && apt-get upgrade -y \

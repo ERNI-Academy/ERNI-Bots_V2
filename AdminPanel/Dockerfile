@@ -1,6 +1,6 @@
 # AdminPanel (Flask admin API) as a container image. GameBackEnd's migrate.py
 # sets up the shared database, so this image only starts the server.
-FROM python:3.14.10-slim-trixie
+FROM python:3.15.0-slim-trixie
 WORKDIR /app
 COPY requirements.txt .
 # Security updates newer than the base image; pip goes once the dependencies are in.
